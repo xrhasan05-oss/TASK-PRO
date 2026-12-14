@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/bootstrap.php';
+$count=$pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();if((int)$count===0)redirect('/admin/setup.php');
+$error='';if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');$_SESSION['admin_attempts']=($_SESSION['admin_attempts']??0)+1;if($_SESSION['admin_attempts']>8)$error='Too many login attempts.';else{$q=$pdo->prepare('SELECT * FROM admins WHERE email=?');$q->execute([$email]);$admin=$q->fetch();if(!$admin||!password_verify($password,$admin['password_hash']))$error='Invalid admin credentials.';else{$_SESSION['admin_attempts']=0;session_regenerate_id(true);$_SESSION['admin_id']=$admin['id'];redirect('/admin/dashboard.php');}}}
+$pageTitle='Admin Login';require_once __DIR__.'/../includes/header.php';
+?><div class="auth-wrap"><div class="card auth-card"><h1>Admin Login</h1><?php if($error):?><p class="badge blocked"><?=e($error)?></p><?php endif?><form method="post"><?=csrf_field()?> <div class="field"><label>Email</label><input type="email" name="email" required></div><div class="field"><label>Password</label><input type="password" name="password" required></div><button class="btn full">Login</button></form></div></div><?php require_once __DIR__.'/../includes/footer.php'; ?>

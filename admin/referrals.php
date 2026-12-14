@@ -1,0 +1,4 @@
+<?php
+require_once __DIR__.'/../includes/auth.php';$admin=require_admin();$pageTitle='Referral Management';require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../includes/admin_nav.php';
+$rows=$pdo->query("SELECT r.*,a.name referrer_name,b.name referred_name FROM referrals r JOIN users a ON a.id=r.referrer_id JOIN users b ON b.id=r.referred_id ORDER BY r.id DESC")->fetchAll();
+?><div class="card"><h3>Referral History</h3><div class="table-wrap"><table><tr><th>Referrer</th><th>Referred User</th><th>Bonus</th><th>Status</th><th>Date</th></tr><?php foreach($rows as $r):?><tr><td><?=e($r['referrer_name'])?></td><td><?=e($r['referred_name'])?></td><td><?=money((float)$r['bonus'])?></td><td><?=$r['status']?></td><td><?=$r['created_at']?></td></tr><?php endforeach?></table></div></div><?php require_once __DIR__.'/../includes/footer.php'; ?>

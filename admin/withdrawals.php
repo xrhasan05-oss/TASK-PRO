@@ -1,0 +1,4 @@
+<?php
+require_once __DIR__.'/../includes/auth.php';$admin=require_admin();$pageTitle='Transaction Management';require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../includes/admin_nav.php';
+$rows=$pdo->query("SELECT t.*,u.name,u.email FROM transactions t JOIN users u ON u.id=t.user_id ORDER BY t.id DESC")->fetchAll();
+?><div class="card"><h3>All Transactions</h3><div class="table-wrap"><table><tr><th>Transaction ID</th><th>User</th><th>Type</th><th>Amount</th><th>Status</th><th>Date</th></tr><?php foreach($rows as $r):?><tr><td><?=$r['transaction_id']?></td><td><?=e($r['name'])?><br><small><?=e($r['email'])?></small></td><td><?=$r['type']?></td><td><?=money((float)$r['amount'])?></td><td><?=$r['status']?></td><td><?=$r['created_at']?></td></tr><?php endforeach?></table></div></div><?php require_once __DIR__.'/../includes/footer.php'; ?>

@@ -1,0 +1,6 @@
+<?php
+require_once __DIR__.'/../includes/auth.php';$admin=require_admin();$pageTitle='Admin Dashboard';require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../includes/admin_nav.php';
+$stats=['users'=>$pdo->query("SELECT COUNT(*) FROM users")->fetchColumn(),'active'=>$pdo->query("SELECT COUNT(*) FROM users WHERE status='active'")->fetchColumn(),'blocked'=>$pdo->query("SELECT COUNT(*) FROM users WHERE status='blocked'")->fetchColumn(),'withdrawals'=>$pdo->query("SELECT COALESCE(SUM(amount),0) FROM withdrawals WHERE status='completed'")->fetchColumn(),'earnings'=>$pdo->query("SELECT COALESCE(SUM(amount),0) FROM transactions WHERE type IN('earning','task','ad','bonus','referral') AND status='completed'")->fetchColumn(),'available'=>$pdo->query("SELECT COUNT(*) FROM redeem_codes WHERE status='available'")->fetchColumn()];
+?>
+<div class="grid grid-4"><?php foreach([['Total Users',$stats['users']],['Active Users',$stats['active']],['Blocked Users',$stats['blocked']],['Available Codes',$stats['available']],['Total Earnings',money((float)$stats['earnings'])],['Total Withdrawals',money((float)$stats['withdrawals'])]] as $s):?><div class="card stat"><div><small class="muted"><?=$s[0]?></small><br><strong><?=$s[1]?></strong></div></div><?php endforeach;?></div>
+<?php require_once __DIR__.'/../includes/footer.php'; ?>

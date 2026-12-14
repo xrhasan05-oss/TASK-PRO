@@ -1,0 +1,7 @@
+<?php
+require_once __DIR__.'/../includes/bootstrap.php';
+$count=$pdo->query('SELECT COUNT(*) FROM admins')->fetchColumn();if((int)$count>0)redirect('/admin/login.php');
+$error='';
+if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$name=trim((string)($_POST['name']??''));$email=strtolower(trim((string)($_POST['email']??'')));$password=(string)($_POST['password']??'');if(strlen($name)<2||!filter_var($email,FILTER_VALIDATE_EMAIL)||strlen($password)<10)$error='A valid name, email and 10-character password are required.';else{$pdo->prepare('INSERT INTO admins(name,email,password_hash) VALUES(?,?,?)')->execute([$name,$email,password_hash($password,PASSWORD_DEFAULT)]);$_SESSION['admin_id']=$pdo->lastInsertId();session_regenerate_id(true);redirect('/admin/dashboard.php');}}
+$pageTitle='Create Admin';require_once __DIR__.'/../includes/header.php';
+?><div class="auth-wrap"><div class="card auth-card"><h1>Initial Admin Setup</h1><?php if($error):?><p class="badge blocked"><?=e($error)?></p><?php endif?><form method="post"><?=csrf_field()?> <div class="field"><label>Name</label><input name="name" required></div><div class="field"><label>Email</label><input type="email" name="email" required></div><div class="field"><label>Password</label><input type="password" name="password" minlength="10" required></div><button class="btn full">Create Admin</button></form></div></div><?php require_once __DIR__.'/../includes/footer.php'; ?>
