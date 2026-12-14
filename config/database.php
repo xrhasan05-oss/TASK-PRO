@@ -8,42 +8,40 @@ if (getenv('APP_ENV') === 'production') {
     error_reporting(E_ALL);
 }
 
-$host = getenv('DB_HOST') ?: '127.0.0.1';
-$port = getenv('DB_PORT') ?: '3307';
-$name = getenv('DB_NAME') ?: 'task_ad_maison';
-$user = getenv('DB_USER') ?: 'root';
-$pass = getenv('DB_PASS');
-$pass = $pass !== false ? $pass : 'root';
+$localConfigFile = __DIR__ . '/database.local.php';
+$localConfig = is_file($localConfigFile) ? require $localConfigFile : [];
+if (!is_array($localConfig)) {
+    throw new RuntimeException('config/database.local.php must return an array.');
+}
+
+$databaseValue = static function (string $environmentKey, string $configKey, string $default) use ($localConfig): string {
+    $environmentValue = getenv($environmentKey);
+    if ($environmentValue !== false) {
+        return $environmentValue;
+    }
+
+    return isset($localConfig[$configKey]) ? (string)$localConfig[$configKey] : $default;
+};
+
+$host = $databaseValue('DB_HOST', 'host', '127.0.0.1');
+$port = $databaseValue('DB_PORT', 'port', '3306');
+$name = $databaseValue('DB_NAME', 'name', 'task_ad_maison');
+$user = $databaseValue('DB_USER', 'user', 'root');
+$pass = $databaseValue('DB_PASS', 'pass', '');
 $charset = 'utf8mb4';
 
 try {
-    $pdo = null;
-    $lastError = null;
-    $ports = array_values(array_unique([$port, '3307', '3306']));
-    $passwords = array_values(array_unique([$pass, 'root', '']));
-    foreach ($ports as $candidatePort) {
-        foreach ($passwords as $candidatePassword) {
-            try {
-                $pdo = new PDO(
-                    "mysql:host={$host};port={$candidatePort};dbname={$name};charset={$charset}",
-                    $user,
-                    $candidatePassword,
-                    [
-                        PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
-                        PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
-                        PDO::ATTR_EMULATE_PREPARES => false,
-                    ]
-                );
-                break 2;
-            } catch (PDOException $e) {
-                $lastError = $e;
-            }
-        }
-    }
-    if (!$pdo) {
-        throw $lastError ?? new RuntimeException('MySQL connection unavailable.');
-    }
-} catch (PDOException|RuntimeException $e) {
+    $pdo = new PDO(
+        "mysql:host={$host};port={$port};dbname={$name};charset={$charset}",
+        $user,
+        $pass,
+        [
+            PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION,
+            PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
+            PDO::ATTR_EMULATE_PREPARES => false,
+        ]
+    );
+} catch (PDOException $e) {
     http_response_code(500);
-    exit('Database connection failed. Please complete installation.');
+    exit('Database connection failed. Check the credentials in config/database.local.php or hosting environment variables.');
 }
