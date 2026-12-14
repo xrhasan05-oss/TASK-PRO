@@ -9,6 +9,6 @@ $siteName = setting($pdo, 'site_name', 'TASK AD MAISON');
   <meta name="theme-color" content="#09111f">
   <title><?= e($pageTitle ?? $siteName) ?> — <?= e($siteName) ?></title>
   <link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
-  <link rel="stylesheet" href="/assets/css/app.css?v=3">
+  <link rel="stylesheet" href="/assets/css/app.css?v=4">
 </head>
 <body>

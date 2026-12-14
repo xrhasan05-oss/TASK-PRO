@@ -2,7 +2,19 @@ const body=document.body;
 if(localStorage.taskTheme==='dark')body.classList.add('dark');
 document.querySelectorAll('.theme-toggle').forEach(b=>b.addEventListener('click',()=>{body.classList.toggle('dark');localStorage.taskTheme=body.classList.contains('dark')?'dark':'light'}));
 const sidebar=document.getElementById('sidebar');
-document.getElementById('menuToggle')?.addEventListener('click',()=>sidebar?.classList.toggle('open'));
+const menuToggle=document.getElementById('menuToggle');
+const navBackdrop=document.getElementById('navBackdrop');
+function setNavigationOpen(open){
+ if(!sidebar||!menuToggle)return;
+ sidebar.classList.toggle('open',open);
+ document.body.classList.toggle('nav-open',open);
+ menuToggle.setAttribute('aria-expanded',String(open));
+ menuToggle.setAttribute('aria-label',open?'Close navigation':'Open navigation');
+}
+menuToggle?.addEventListener('click',()=>setNavigationOpen(!sidebar?.classList.contains('open')));
+navBackdrop?.addEventListener('click',()=>setNavigationOpen(false));
+sidebar?.querySelectorAll('nav a').forEach(link=>link.addEventListener('click',()=>setNavigationOpen(false)));
+document.addEventListener('keydown',event=>{if(event.key==='Escape')setNavigationOpen(false)});
 function showToast(message,error=false){const el=document.getElementById('toast');if(!el)return;el.textContent=message;el.className='toast show'+(error?' error':'');setTimeout(()=>el.className='toast',3200)}
 document.querySelectorAll('.ad-complete').forEach((button,index)=>{
  let seconds=10;

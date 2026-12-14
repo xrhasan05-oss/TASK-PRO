@@ -1,20 +1,22 @@
+<?php $activePath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH); ?>
 <aside class="sidebar" id="sidebar">
   <a class="brand" href="/user/dashboard.php"><span class="brand-mark">TA</span><span>TASK AD MAISON</span></a>
   <nav>
-    <a href="/user/dashboard.php">Dashboard</a>
-    <a href="/user/tasks.php">Tasks</a>
-    <a href="/user/ads.php">Watch Ads</a>
-    <a href="/user/bonus.php">Daily Bonus</a>
-    <a href="/user/referrals.php">Refer & Earn</a>
-    <a href="/user/withdraw.php">Withdraw</a>
-    <a href="/user/transactions.php">Transactions</a>
-    <a href="/user/profile.php">Profile</a>
-    <a href="/support.php">Help & Support</a>
+    <a href="/user/dashboard.php" <?= $activePath === '/user/dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
+    <a href="/user/tasks.php" <?= $activePath === '/user/tasks.php' ? 'aria-current="page"' : '' ?>>Tasks</a>
+    <a href="/user/ads.php" <?= $activePath === '/user/ads.php' ? 'aria-current="page"' : '' ?>>Watch Ads</a>
+    <a href="/user/bonus.php" <?= $activePath === '/user/bonus.php' ? 'aria-current="page"' : '' ?>>Daily Bonus</a>
+    <a href="/user/referrals.php" <?= $activePath === '/user/referrals.php' ? 'aria-current="page"' : '' ?>>Refer & Earn</a>
+    <a href="/user/withdraw.php" <?= $activePath === '/user/withdraw.php' ? 'aria-current="page"' : '' ?>>Withdraw</a>
+    <a href="/user/transactions.php" <?= $activePath === '/user/transactions.php' ? 'aria-current="page"' : '' ?>>Transactions</a>
+    <a href="/user/profile.php" <?= $activePath === '/user/profile.php' ? 'aria-current="page"' : '' ?>>Profile</a>
+    <a href="/support.php" <?= $activePath === '/support.php' ? 'aria-current="page"' : '' ?>>Help & Support</a>
   </nav>
 </aside>
+<button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
 <div class="page-shell">
   <header class="topbar">
-    <button class="icon-button" id="menuToggle" aria-label="Menu">☰</button>
+    <button class="icon-button" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
     <strong><?= e($pageTitle ?? 'Dashboard') ?></strong>
     <div class="top-actions"><button class="theme-toggle" aria-label="Theme">◐</button><a href="/logout.php">Logout</a></div>
   </header>
