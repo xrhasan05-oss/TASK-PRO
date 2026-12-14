@@ -14,6 +14,13 @@
   </nav>
 </aside>
 <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
+<nav class="mobile-bottom-nav" aria-label="Primary admin mobile navigation">
+  <a href="/admin/dashboard.php" <?= $activePath === '/admin/dashboard.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">⌂</span><small>Home</small></a>
+  <a href="/admin/users.php" <?= $activePath === '/admin/users.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">○</span><small>Users</small></a>
+  <a href="/admin/tasks.php" <?= $activePath === '/admin/tasks.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">✓</span><small>Tasks</small></a>
+  <a href="/admin/redeem.php" <?= $activePath === '/admin/redeem.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">৳</span><small>Stock</small></a>
+  <a href="/admin/settings.php" <?= $activePath === '/admin/settings.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">⚙</span><small>Settings</small></a>
+</nav>
 <div class="page-shell">
   <header class="topbar"><button class="icon-button" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button><strong><?= e($pageTitle ?? 'Admin') ?></strong><div class="top-actions"><button class="theme-toggle" type="button" aria-label="Toggle theme">◐</button><a href="/admin/logout.php">Logout</a></div></header>
   <main class="content">

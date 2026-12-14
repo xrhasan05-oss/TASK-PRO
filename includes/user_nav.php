@@ -14,6 +14,13 @@
   </nav>
 </aside>
 <button class="nav-backdrop" id="navBackdrop" type="button" aria-label="Close navigation"></button>
+<nav class="mobile-bottom-nav" aria-label="Primary mobile navigation">
+  <a href="/user/dashboard.php" <?= $activePath === '/user/dashboard.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">⌂</span><small>Home</small></a>
+  <a href="/user/tasks.php" <?= $activePath === '/user/tasks.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">✓</span><small>Tasks</small></a>
+  <a href="/user/ads.php" <?= $activePath === '/user/ads.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">▶</span><small>Ads</small></a>
+  <a href="/user/withdraw.php" <?= $activePath === '/user/withdraw.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">৳</span><small>Withdraw</small></a>
+  <a href="/user/profile.php" <?= $activePath === '/user/profile.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">○</span><small>Profile</small></a>
+</nav>
 <div class="page-shell">
   <header class="topbar">
     <button class="icon-button" id="menuToggle" type="button" aria-label="Open navigation" aria-controls="sidebar" aria-expanded="false">☰</button>
