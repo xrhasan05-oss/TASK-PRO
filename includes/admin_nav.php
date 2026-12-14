@@ -4,6 +4,7 @@
   <nav>
     <a href="/admin/dashboard.php" <?= $activePath === '/admin/dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
     <a href="/admin/users.php" <?= $activePath === '/admin/users.php' ? 'aria-current="page"' : '' ?>>Users</a>
+    <a href="/admin/activation.php" <?= $activePath === '/admin/activation.php' ? 'aria-current="page"' : '' ?>>Activation & Deposits</a>
     <a href="/admin/tasks.php" <?= $activePath === '/admin/tasks.php' ? 'aria-current="page"' : '' ?>>Tasks</a>
     <a href="/admin/ads.php" <?= $activePath === '/admin/ads.php' ? 'aria-current="page"' : '' ?>>Ads</a>
     <a href="/admin/redeem.php" <?= $activePath === '/admin/redeem.php' ? 'aria-current="page"' : '' ?>>Redeem Stock</a>
@@ -17,7 +18,7 @@
 <nav class="mobile-bottom-nav" aria-label="Primary admin mobile navigation">
   <a href="/admin/dashboard.php" <?= $activePath === '/admin/dashboard.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">⌂</span><small>Home</small></a>
   <a href="/admin/users.php" <?= $activePath === '/admin/users.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">○</span><small>Users</small></a>
-  <a href="/admin/tasks.php" <?= $activePath === '/admin/tasks.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">✓</span><small>Tasks</small></a>
+  <a href="/admin/activation.php" <?= $activePath === '/admin/activation.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">✓</span><small>Activate</small></a>
   <a href="/admin/redeem.php" <?= $activePath === '/admin/redeem.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">৳</span><small>Stock</small></a>
   <a href="/admin/settings.php" <?= $activePath === '/admin/settings.php' ? 'aria-current="page"' : '' ?>><span aria-hidden="true">⚙</span><small>Settings</small></a>
 </nav>

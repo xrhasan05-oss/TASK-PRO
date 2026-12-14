@@ -5,7 +5,37 @@ if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$action=$_POST['action']??
  if($action==='save'){ $title=trim($_POST['title']);$desc=trim($_POST['description']);$link=trim($_POST['task_link']);$reward=(float)$_POST['reward'];$id=(int)($_POST['id']??0);if($title===''||$desc===''||$reward<0)throw new Exception('Invalid task details.');
  if($id)$pdo->prepare("UPDATE tasks SET title=?,description=?,task_link=?,reward=? WHERE id=?")->execute([$title,$desc,$link,$reward,$id]);else$pdo->prepare("INSERT INTO tasks(title,description,task_link,reward) VALUES(?,?,?,?)")->execute([$title,$desc,$link,$reward]);}
  elseif($action==='delete')$pdo->prepare('DELETE FROM tasks WHERE id=?')->execute([(int)$_POST['id']]);
- elseif($action==='submission'){ $sid=(int)$_POST['id'];$status=$_POST['status']==='approved'?'approved':'rejected';$s=$pdo->prepare("SELECT * FROM task_submissions WHERE id=? FOR UPDATE");$s->execute([$sid]);$sub=$s->fetch();if($sub&&$sub['status']==='pending'){if($status==='approved'){$pdo->prepare('UPDATE users SET balance=balance+? WHERE id=?')->execute([$sub['reward'],$sub['user_id']]);transaction($pdo,$sub['user_id'],'task',$sub['reward'],'completed','Task completion reward');}$pdo->prepare('UPDATE task_submissions SET status=? WHERE id=?')->execute([$status,$sid]);}}
+ elseif($action==='submission'){
+  $sid=(int)($_POST['id']??0);
+  $status=($_POST['status']??'')==='approved'?'approved':'rejected';
+  $submissionQuery=$pdo->prepare("SELECT * FROM task_submissions WHERE id=? FOR UPDATE");
+  $submissionQuery->execute([$sid]);
+  $sub=$submissionQuery->fetch();
+  if($sub&&$sub['status']==='pending'){
+   if($status==='approved'){
+    $earningUserQuery=$pdo->prepare('SELECT status,referred_by FROM users WHERE id=? FOR UPDATE');
+    $earningUserQuery->execute([$sub['user_id']]);
+    $earningUser=$earningUserQuery->fetch();
+    if(!$earningUser||$earningUser['status']!=='active')throw new RuntimeException('This user is not active. Do not approve the task reward.');
+    $pdo->prepare('UPDATE users SET balance=balance+? WHERE id=?')->execute([$sub['reward'],$sub['user_id']]);
+    transaction($pdo,(int)$sub['user_id'],'task',(float)$sub['reward'],'completed','Task completion reward');
+    $percent=(float)setting($pdo,'task_referral_percent','5');
+    if($earningUser['referred_by']&&$percent>0){
+     $commissionAmount=round((float)$sub['reward']*$percent/100,2);
+     if($commissionAmount>0){
+      $referrerQuery=$pdo->prepare("SELECT id FROM users WHERE id=? FOR UPDATE");
+      $referrerQuery->execute([$earningUser['referred_by']]);
+      if($referrerQuery->fetch()){
+       $pdo->prepare('INSERT INTO referral_commissions(referrer_id,referred_id,task_submission_id,earning_amount,commission_percent,commission_amount) VALUES(?,?,?,?,?,?)')->execute([$earningUser['referred_by'],$sub['user_id'],$sub['id'],$sub['reward'],$percent,$commissionAmount]);
+       $pdo->prepare('UPDATE users SET balance=balance+? WHERE id=?')->execute([$commissionAmount,$earningUser['referred_by']]);
+       transaction($pdo,(int)$earningUser['referred_by'],'referral',$commissionAmount,'completed','Task referral commission');
+      }
+     }
+    }
+   }
+   $pdo->prepare('UPDATE task_submissions SET status=? WHERE id=?')->execute([$status,$sid]);
+  }
+ }
  $pdo->commit();flash('success','Tasks updated.');
  }catch(Exception $e){if($pdo->inTransaction())$pdo->rollBack();flash('error',$e->getMessage());}redirect('/admin/tasks.php');
 }

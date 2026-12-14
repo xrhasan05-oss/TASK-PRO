@@ -7,9 +7,16 @@ function require_user(): array {
     $stmt = $pdo->prepare('SELECT * FROM users WHERE id = ?');
     $stmt->execute([$_SESSION['user_id']]);
     $user = $stmt->fetch();
-    if (!$user || $user['status'] !== 'active') {
+    if (!$user || $user['status'] === 'blocked') {
         session_destroy();
         redirect('/login.php');
+    }
+    if ($user['status'] !== 'active') {
+        $allowedPaths = ['/user/activation.php', '/user/profile.php'];
+        $currentPath = parse_url($_SERVER['REQUEST_URI'] ?? '', PHP_URL_PATH);
+        if (!in_array($currentPath, $allowedPaths, true)) {
+            redirect('/user/activation.php');
+        }
     }
     return $user;
 }

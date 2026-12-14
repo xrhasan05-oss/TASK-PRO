@@ -15,6 +15,14 @@
 
 The `config/` folder must be writable by PHP during installation. If the installer reports a permission error, set that folder's permissions to the hosting provider's recommended writable setting, run the installer, then restore its recommended permissions. Credentials are stored in `config/database.local.php`, which is excluded from Git and protected from HTTP access.
 
+## Upgrade an already installed website
+1. Back up the current database from phpMyAdmin.
+2. In phpMyAdmin, select the website database and import `database/upgrade_activation.sql` exactly once. This preserves current users and balances while adding activation and commission tables.
+3. Upload the updated files, including `user/activation.php` and `admin/activation.php`.
+4. Open `/admin/settings.php` to set the activation fee and both referral commission rates.
+5. Add and enable deposit methods in **Admin > Activation & Deposits**. You must manually verify incoming payments in your payment provider before approving a request.
+6. If SQL import reports a duplicate `is_popup` column, the migration was already applied; do not run the migration again.
+
 ## Local installation
 1. Create a MySQL database and import `database/schema.sql`, or use the installer at `/install.php`.
 2. When using the installer, enter the database and first-admin details in its setup form.

@@ -10,7 +10,7 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
  else{
  $stmt=$pdo->prepare('SELECT * FROM users WHERE email=?');$stmt->execute([$email]);$user=$stmt->fetch();
  if(!$user || $user['status']!=='active' || !password_verify($password,$user['password_hash'])){$error='Invalid credentials or blocked account.';}
- else{$_SESSION['login_attempts']=0;session_regenerate_id(true);$_SESSION['user_id']=$user['id'];redirect('/user/dashboard.php');}
+ else{$_SESSION['login_attempts']=0;session_regenerate_id(true);$_SESSION['user_id']=$user['id'];redirect($user['status']==='active'?'/user/dashboard.php':'/user/activation.php');}
  }
 }
 $pageTitle='Login';require_once __DIR__.'/includes/header.php';

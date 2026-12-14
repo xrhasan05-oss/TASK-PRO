@@ -16,6 +16,16 @@ navBackdrop?.addEventListener('click',()=>setNavigationOpen(false));
 sidebar?.querySelectorAll('nav a').forEach(link=>link.addEventListener('click',()=>setNavigationOpen(false)));
 document.addEventListener('keydown',event=>{if(event.key==='Escape')setNavigationOpen(false)});
 function showToast(message,error=false){const el=document.getElementById('toast');if(!el)return;el.textContent=message;el.className='toast show'+(error?' error':'');setTimeout(()=>el.className='toast',3200)}
+const announcementModal=document.getElementById('announcementModal');
+if(announcementModal){
+ const announcementId=announcementModal.dataset.announcementId;
+ const storageKey=`taskMaisonAnnouncement:${announcementId}`;
+ if(!localStorage.getItem(storageKey))announcementModal.hidden=false;
+ announcementModal.querySelectorAll('[data-dismiss-announcement]').forEach(button=>button.addEventListener('click',()=>{
+  localStorage.setItem(storageKey,'dismissed');
+  announcementModal.hidden=true;
+ }));
+}
 document.querySelectorAll('.ad-complete').forEach((button,index)=>{
  let seconds=10;
  const timer=setInterval(()=>{seconds--;button.textContent=seconds>0?`Wait ${seconds}s`:'Complete Ad';if(seconds<=0){clearInterval(timer);button.disabled=false;}},1000);
