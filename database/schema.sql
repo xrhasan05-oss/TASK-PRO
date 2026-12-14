@@ -1,7 +1,4 @@
-CREATE DATABASE IF NOT EXISTS task_ad_maison CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
-USE task_ad_maison;
-
-CREATE TABLE users (
+CREATE TABLE IF NOT EXISTS users (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  unique_user_id VARCHAR(32) NOT NULL UNIQUE,
  name VARCHAR(100) NOT NULL,
@@ -19,7 +16,7 @@ CREATE TABLE users (
  INDEX idx_status (status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE admins (
+CREATE TABLE IF NOT EXISTS admins (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  name VARCHAR(100) NOT NULL,
  email VARCHAR(190) NOT NULL UNIQUE,
@@ -27,7 +24,7 @@ CREATE TABLE admins (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-CREATE TABLE tasks (
+CREATE TABLE IF NOT EXISTS tasks (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  title VARCHAR(180) NOT NULL,
  description TEXT NOT NULL,
@@ -38,7 +35,7 @@ CREATE TABLE tasks (
  INDEX idx_status (status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE task_submissions (
+CREATE TABLE IF NOT EXISTS task_submissions (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
  task_id BIGINT UNSIGNED NOT NULL,
@@ -51,7 +48,7 @@ CREATE TABLE task_submissions (
  FOREIGN KEY (task_id) REFERENCES tasks(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE ads (
+CREATE TABLE IF NOT EXISTS ads (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  name VARCHAR(100) NOT NULL,
  provider ENUM('Monetag','Adsterra','Custom') NOT NULL DEFAULT 'Custom',
@@ -62,7 +59,7 @@ CREATE TABLE ads (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-CREATE TABLE ad_views (
+CREATE TABLE IF NOT EXISTS ad_views (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
  ad_id BIGINT UNSIGNED NOT NULL,
@@ -74,7 +71,7 @@ CREATE TABLE ad_views (
  INDEX idx_daily_ad (user_id,ad_id,view_date)
 ) ENGINE=InnoDB;
 
-CREATE TABLE transactions (
+CREATE TABLE IF NOT EXISTS transactions (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
  transaction_id VARCHAR(64) NOT NULL UNIQUE,
@@ -87,7 +84,7 @@ CREATE TABLE transactions (
  INDEX idx_user_date (user_id,created_at)
 ) ENGINE=InnoDB;
 
-CREATE TABLE redeem_codes (
+CREATE TABLE IF NOT EXISTS redeem_codes (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  code VARCHAR(255) NOT NULL,
  amount DECIMAL(12,2) NOT NULL,
@@ -100,7 +97,7 @@ CREATE TABLE redeem_codes (
  INDEX idx_stock (amount,status)
 ) ENGINE=InnoDB;
 
-CREATE TABLE withdrawals (
+CREATE TABLE IF NOT EXISTS withdrawals (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  transaction_id VARCHAR(64) NOT NULL UNIQUE,
  user_id BIGINT UNSIGNED NOT NULL,
@@ -112,7 +109,7 @@ CREATE TABLE withdrawals (
  FOREIGN KEY (redeem_code_id) REFERENCES redeem_codes(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE referrals (
+CREATE TABLE IF NOT EXISTS referrals (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  referrer_id BIGINT UNSIGNED NOT NULL,
  referred_id BIGINT UNSIGNED NOT NULL,
@@ -124,7 +121,7 @@ CREATE TABLE referrals (
  FOREIGN KEY (referred_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE daily_bonus (
+CREATE TABLE IF NOT EXISTS daily_bonus (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  user_id BIGINT UNSIGNED NOT NULL,
  bonus_date DATE NOT NULL,
@@ -134,13 +131,13 @@ CREATE TABLE daily_bonus (
  FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
-CREATE TABLE settings (
+CREATE TABLE IF NOT EXISTS settings (
  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  setting_key VARCHAR(100) NOT NULL UNIQUE,
  setting_value TEXT NOT NULL
 ) ENGINE=InnoDB;
 
-CREATE TABLE announcements (
+CREATE TABLE IF NOT EXISTS announcements (
  id BIGINT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
  title VARCHAR(180) NOT NULL,
  body TEXT NOT NULL,
@@ -148,6 +145,6 @@ CREATE TABLE announcements (
  created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP
 ) ENGINE=InnoDB;
 
-INSERT INTO settings(setting_key,setting_value) VALUES
+INSERT IGNORE INTO settings(setting_key,setting_value) VALUES
  ('site_name','TASK AD MAISON'),('minimum_withdraw','100'),
  ('daily_bonus','10'),('referral_bonus','20'),('telegram_support','');

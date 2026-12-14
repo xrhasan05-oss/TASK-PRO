@@ -6,28 +6,23 @@
 - Apache with mod_rewrite or compatible PHP hosting
 - PDO MySQL extension
 
+## InfinityFree / shared hosting setup
+1. In the InfinityFree control panel, create a MySQL database and note its exact hostname, database name, username and password. Shared hosting does not allow an uploaded PHP script to create the account/database itself.
+2. Upload the project files to the website's `htdocs` directory. Do not edit PHP files or import SQL manually.
+3. Visit `https://your-domain.example/install.php`, enter the MySQL details from the control panel and choose the first admin name, email and password.
+4. The installer creates the tables, writes the protected database config and locks itself after setup. Delete `install.php` from `htdocs` after successful installation.
+5. Login at `/admin/login.php`, then configure site settings, redeem stock, ads and tasks.
+
+The `config/` folder must be writable by PHP during installation. If the installer reports a permission error, set that folder's permissions to the hosting provider's recommended writable setting, run the installer, then restore its recommended permissions. Credentials are stored in `config/database.local.php`, which is excluded from Git and protected from HTTP access.
+
 ## Local installation
-1. Create a MySQL database and import `database/schema.sql`.
-2. Configure database access using environment variables:
-   - `DB_HOST`
-   - `DB_PORT`
-   - `DB_NAME`
-   - `DB_USER`
-   - `DB_PASS`
-   - `APP_ENV=production`
-   On shared hosting without environment-variable support, copy `config/database.local.example.php` to `config/database.local.php` and replace its placeholder values with the database credentials shown in the hosting control panel. Do not edit `index.php` for database settings and do not upload the real credentials to GitHub. The local credentials file is Git-ignored and the `config/` directory is denied over HTTP.
+1. Create a MySQL database and import `database/schema.sql`, or use the installer at `/install.php`.
+2. When using the installer, enter the database and first-admin details in its setup form.
 3. Serve the project root through Apache or PHP:
    `php -S 127.0.0.1:8000 -t .`
-4. Open `/admin/setup.php` to create the first admin account.
-5. Configure site settings, redeem stock, ads and tasks from the admin panel.
 
 ## Hosting deployment
-1. Upload all project files above public HTML or configure the domain to the project root.
-2. Create/import the MySQL database using the hosting control panel.
-3. Set environment variables, or create `config/database.local.php` from the example file and enter the exact database host, name, username, port, and password from the hosting control panel. The database password is not the admin login password.
-4. Enable HTTPS and set PHP `session.cookie_secure` automatically through the HTTPS request.
-5. Ensure `uploads/` and PHP session directories are writable if used by your PHP host.
-6. Remove or restrict `database/` from public access after deployment; the included `.htaccess` denies SQL files.
+Follow the InfinityFree steps above. Enable HTTPS. The database password is not the admin login password. The installer creates database tables in the already-created database; it cannot provision a database from InfinityFree.
 
 ## Security operations
 - Use strong, unique admin credentials.

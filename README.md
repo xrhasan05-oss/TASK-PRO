@@ -8,4 +8,4 @@ Complete PHP + MySQL task, ad earning, referral and automatic redeem website.
 - Separate user and admin panels
 - Secure password hashing, CSRF protection, sessions, transactions and row locks
 
-See `INSTALL.md` for setup and hosting instructions. Import `database/schema.sql`, open `/admin/setup.php`, then create the first administrator account.
+For a fresh hosting account, create a MySQL database in the hosting control panel, upload the project files, then open `/install.php` and enter the database and first-admin details. The installer initializes the database and locks after successful setup. See `INSTALL.md` for hosting instructions.

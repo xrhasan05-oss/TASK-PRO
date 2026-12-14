@@ -23,14 +23,17 @@ $databaseValue = static function (string $environmentKey, string $configKey, str
     return isset($localConfig[$configKey]) ? (string)$localConfig[$configKey] : $default;
 };
 
-$host = $databaseValue('DB_HOST', 'host', '127.0.0.1');
+$host = $databaseValue('DB_HOST', 'host', '');
 $port = $databaseValue('DB_PORT', 'port', '3306');
-$name = $databaseValue('DB_NAME', 'name', 'task_ad_maison');
-$user = $databaseValue('DB_USER', 'user', 'root');
+$name = $databaseValue('DB_NAME', 'name', '');
+$user = $databaseValue('DB_USER', 'user', '');
 $pass = $databaseValue('DB_PASS', 'pass', '');
 $charset = 'utf8mb4';
 
 try {
+    if ($host === '' || $name === '' || $user === '') {
+        throw new RuntimeException('Database has not been configured.');
+    }
     $pdo = new PDO(
         "mysql:host={$host};port={$port};dbname={$name};charset={$charset}",
         $user,
@@ -41,7 +44,7 @@ try {
             PDO::ATTR_EMULATE_PREPARES => false,
         ]
     );
-} catch (PDOException $e) {
+} catch (PDOException|RuntimeException $e) {
     http_response_code(500);
     exit('Database connection failed. Check the credentials in config/database.local.php or hosting environment variables.');
 }
