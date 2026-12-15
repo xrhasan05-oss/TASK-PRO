@@ -1,0 +1,21 @@
+{
+  "latest": {
+    "version": "1.0.0",
+    "file_size": "12 MB",
+    "release_date": "2026-12-15",
+    "apk_url": "/uploads/apk/TASK-PRO.apk",
+    "notes": [
+      "Improved mobile dashboard",
+      "Added task marketplace",
+      "Fixed release stability issues"
+    ]
+  },
+  "previous": [
+    {
+      "version": "0.9.0",
+      "file_size": "11 MB",
+      "release_date": "2026-11-15",
+      "apk_url": "/uploads/apk/TASK-PRO-v0.9.0.apk"
+    }
+  ]
+}

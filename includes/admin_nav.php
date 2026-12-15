@@ -3,6 +3,7 @@
   <a class="brand" href="/admin/dashboard.php"><span class="brand-mark">A</span><span>Admin Panel</span></a>
   <nav>
     <a href="/admin/dashboard.php" <?= $activePath === '/admin/dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
+    <a href="/admin/apk.php" <?= $activePath === '/admin/apk.php' ? 'aria-current="page"' : '' ?>>APK Manager</a>
     <a href="/admin/users.php" <?= $activePath === '/admin/users.php' ? 'aria-current="page"' : '' ?>>Users</a>
     <a href="/admin/deposits.php" <?= $activePath === '/admin/deposits.php' ? 'aria-current="page"' : '' ?>>Deposits</a>
     <a href="/admin/activation.php" <?= $activePath === '/admin/activation.php' ? 'aria-current="page"' : '' ?>>Activation & Deposits</a>

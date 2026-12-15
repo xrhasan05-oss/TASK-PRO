@@ -7,6 +7,7 @@ $siteName=setting($pdo,'site_name','TASK AD MAISON');
   <nav class="landing-nav" aria-label="Main navigation">
     <a class="brand landing-brand" href="/"><span class="brand-mark">TA</span><span><?=e($siteName)?></span></a>
     <div class="landing-nav-actions">
+      <a class="landing-login" href="/app-download.php">Download App</a>
       <a class="landing-login" href="/login.php">Login</a>
       <a class="btn" href="/register.php">Create account</a>
     </div>

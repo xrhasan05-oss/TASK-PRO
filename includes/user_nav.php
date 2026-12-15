@@ -15,6 +15,7 @@
     <a href="/user/withdraw.php" <?= $activePath === '/user/withdraw.php' ? 'aria-current="page"' : '' ?>>Withdraw</a>
     <a href="/user/transactions.php" <?= $activePath === '/user/transactions.php' ? 'aria-current="page"' : '' ?>>Transactions</a>
     <a href="/user/profile.php" <?= $activePath === '/user/profile.php' ? 'aria-current="page"' : '' ?>>Profile</a>
+    <a href="/app-download.php">Download App</a>
     <a href="/support.php" <?= $activePath === '/support.php' ? 'aria-current="page"' : '' ?>>Help & Support</a>
     <?php else:?>
     <a href="/user/activation.php" <?= $activePath === '/user/activation.php' ? 'aria-current="page"' : '' ?>>Activate Account</a>
