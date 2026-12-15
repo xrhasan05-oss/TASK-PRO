@@ -54,3 +54,18 @@ function transaction(PDO $pdo, int $userId, string $type, float $amount, string 
     $stmt = $pdo->prepare('INSERT INTO transactions (user_id,type,amount,status,description,transaction_id) VALUES (?,?,?,?,?,?)');
     $stmt->execute([$userId, $type, $amount, $status, $description, 'TXN-' . strtoupper(bin2hex(random_bytes(8)))]);
 }
+
+function wallet_ledger(PDO $pdo, int $userId, string $type, float $debit, float $credit, ?string $referenceType = null, ?int $referenceId = null, ?string $description = null): void {
+    $stmt = $pdo->prepare('SELECT balance,reserved_balance FROM users WHERE id=?');
+    $stmt->execute([$userId]);
+    $wallet = $stmt->fetch();
+    $balance = $wallet ? (float)$wallet['balance'] : 0;
+    $reserved = $wallet ? (float)$wallet['reserved_balance'] : 0;
+    $insert = $pdo->prepare('INSERT INTO wallet_ledger(user_id,type,debit,credit,balance_after,reserved_after,reference_type,reference_id,description) VALUES(?,?,?,?,?,?,?,?,?)');
+    $insert->execute([$userId,$type,$debit,$credit,$balance,$reserved,$referenceType,$referenceId,$description]);
+}
+
+function notify(PDO $pdo, int $userId, string $title, string $body, string $type = 'general'): void {
+    $stmt = $pdo->prepare('INSERT INTO notifications(user_id,title,body,type) VALUES(?,?,?,?)');
+    $stmt->execute([$userId,$title,$body,$type]);
+}

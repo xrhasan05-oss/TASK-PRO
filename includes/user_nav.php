@@ -5,6 +5,10 @@
     <?php if($user['status']==='active'):?>
     <a href="/user/dashboard.php" <?= $activePath === '/user/dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
     <a href="/user/tasks.php" <?= $activePath === '/user/tasks.php' ? 'aria-current="page"' : '' ?>>Tasks</a>
+    <a href="/user/create_task.php" <?= $activePath === '/user/create_task.php' ? 'aria-current="page"' : '' ?>>Create Task</a>
+    <a href="/user/deposit.php" <?= $activePath === '/user/deposit.php' ? 'aria-current="page"' : '' ?>>Deposit</a>
+    <a href="/user/boost.php" <?= $activePath === '/user/boost.php' ? 'aria-current="page"' : '' ?>>Boost Tasks</a>
+    <a href="/user/notifications.php" <?= $activePath === '/user/notifications.php' ? 'aria-current="page"' : '' ?>>Notifications</a>
     <a href="/user/ads.php" <?= $activePath === '/user/ads.php' ? 'aria-current="page"' : '' ?>>Watch Ads</a>
     <a href="/user/bonus.php" <?= $activePath === '/user/bonus.php' ? 'aria-current="page"' : '' ?>>Daily Bonus</a>
     <a href="/user/referrals.php" <?= $activePath === '/user/referrals.php' ? 'aria-current="page"' : '' ?>>Refer & Earn</a>

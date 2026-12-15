@@ -11,14 +11,17 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
    $name=trim((string)($_POST['name']??''));
    $account=trim((string)($_POST['account_details']??''));
    $instructions=trim((string)($_POST['instructions']??''));
+   $minAmount=(float)($_POST['min_amount']??100);
+   $maxAmount=(float)($_POST['max_amount']??100000);
    if($name===''||$account==='')throw new RuntimeException('Method name and account or wallet address are required.');
+   if(!is_finite($minAmount)||!is_finite($maxAmount)||$minAmount<0||$maxAmount>=0&&$maxAmount<$minAmount)throw new RuntimeException('Minimum and maximum amounts are invalid.');
    if(strlen($name)>100||strlen($account)>190)throw new RuntimeException('Method name or account details are too long.');
    if($action==='update_method'&&$id>0){
-    $stmt=$pdo->prepare('UPDATE deposit_methods SET name=?,account_details=?,instructions=? WHERE id=?');
-    $stmt->execute([$name,$account,$instructions,$id]);
+    $stmt=$pdo->prepare('UPDATE deposit_methods SET name=?,account_details=?,instructions=?,min_amount=?,max_amount=? WHERE id=?');
+    $stmt->execute([$name,$account,$instructions,$minAmount,$maxAmount,$id]);
    }else{
-    $stmt=$pdo->prepare("INSERT INTO deposit_methods(name,account_details,instructions,status) VALUES(?,?,?,'active')");
-    $stmt->execute([$name,$account,$instructions]);
+    $stmt=$pdo->prepare("INSERT INTO deposit_methods(name,account_details,instructions,min_amount,max_amount,status) VALUES(?,?,?,?,?,'active')");
+    $stmt->execute([$name,$account,$instructions,$minAmount,$maxAmount]);
    }
    flash('success','Deposit method saved.');
   }elseif($action==='toggle_method'){
@@ -112,6 +115,7 @@ $history=$pdo->query("SELECT ar.*,u.name user_name,u.email,dm.name method_name,a
   <div class="field"><label>Method name</label><input name="name" maxlength="100" required value="<?=e($editMethod['name']??'')?> " placeholder="bKash, Nagad, USDT..."></div>
   <div class="field"><label>Number / wallet address</label><input name="account_details" maxlength="190" required value="<?=e($editMethod['account_details']??'')?> "></div>
   <div class="field"><label>Payment instructions</label><textarea name="instructions" maxlength="2000"><?=e($editMethod['instructions']??'')?></textarea></div>
+  <div class="grid grid-2"><div class="field"><label>Minimum deposit</label><input name="min_amount" type="number" min="0" step="0.01" value="<?=$editMethod?(float)$editMethod['min_amount']:'100'?>"></div><div class="field"><label>Maximum deposit</label><input name="max_amount" type="number" min="0" step="0.01" value="<?=$editMethod?(float)$editMethod['max_amount']:'100000'?>"></div></div>
   <button class="btn"><?=$editMethod?'Save changes':'Add deposit method'?></button><?php if($editMethod):?> <a class="btn secondary" href="/admin/activation.php">Cancel edit</a><?php endif;?>
  </form></div>
  <div class="card"><h2>Deposit methods</h2><?php if($methods):?><div class="table-wrap"><table><thead><tr><th>Method / account</th><th>Status</th><th>Actions</th></tr></thead><tbody><?php foreach($methods as $method):?><tr><td><strong><?=e($method['name'])?></strong><br><small><?=e($method['account_details'])?></small></td><td><span class="badge <?=e($method['status']==='inactive'?'blocked':'')?>"><?=e($method['status'])?></span></td><td><div class="admin-inline-actions"><a class="btn secondary" href="/admin/activation.php?edit=<?=$method['id']?>">Edit</a><form method="post"><?=csrf_field()?><input type="hidden" name="action" value="toggle_method"><input type="hidden" name="method_id" value="<?=$method['id']?>"><button class="btn secondary"><?= $method['status']==='active'?'Disable':'Enable' ?></button></form><form method="post" onsubmit="return confirm('Delete this payment method?')"><?=csrf_field()?><input type="hidden" name="action" value="delete_method"><input type="hidden" name="method_id" value="<?=$method['id']?>"><button class="btn danger">Delete</button></form></div></td></tr><?php endforeach;?></tbody></table></div><?php else:?><p class="muted">Add a method before users can request activation.</p><?php endif;?></div>

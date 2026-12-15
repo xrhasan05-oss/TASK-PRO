@@ -206,6 +206,7 @@ body.dark .card:not(.hero):hover { box-shadow: 0 22px 55px rgba(0, 0, 0, .28); }
   letter-spacing: .14em;
 }
 .dashboard-intro h1 { margin: 0; font-size: clamp(23px, 3vw, 31px); letter-spacing: -.045em; }
+.quick-actions { display:flex; flex-wrap:wrap; gap:10px; margin:-7px 0 18px; }
 .dashboard-intro .muted { margin: 4px 0 0; font-size: 13px; }
 .stat-heading { display: flex; align-items: center; gap: 10px; }
 .stat-icon {

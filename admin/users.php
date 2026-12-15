@@ -3,7 +3,7 @@ require_once __DIR__.'/../includes/auth.php';$admin=require_admin();
 if($_SERVER['REQUEST_METHOD']==='POST'){verify_csrf();$id=(int)$_POST['id'];$action=$_POST['action']??'';
  try{$pdo->beginTransaction();
  if($action==='status'){$status=$_POST['status']==='blocked'?'blocked':'active';$pdo->prepare('UPDATE users SET status=? WHERE id=?')->execute([$status,$id]);}
- elseif($action==='balance'){ $delta=(float)$_POST['delta'];if(!is_finite($delta)||$delta===0.0)throw new Exception('Invalid amount.');$update=$pdo->prepare('UPDATE users SET balance=balance+? WHERE id=? AND balance + ? >= 0');$update->execute([$delta,$id,$delta]);if(!$update->rowCount())throw new Exception('User was not found or the adjustment would make their balance negative.');transaction($pdo,$id,'admin',$delta,'completed',$delta>0?'Admin balance add':'Admin balance remove');}
+ elseif($action==='balance'){ $delta=(float)$_POST['delta'];if(!is_finite($delta)||$delta===0.0)throw new Exception('Invalid amount.');$update=$pdo->prepare('UPDATE users SET balance=balance+? WHERE id=? AND balance + ? >= 0');$update->execute([$delta,$id,$delta]);if(!$update->rowCount())throw new Exception('User was not found or the adjustment would make their balance negative.');wallet_ledger($pdo,$id,'admin_adjustment',$delta>0?0:$delta*-1,$delta>0?$delta:0,'admin',$admin['id'],'Admin balance adjustment');transaction($pdo,$id,'admin',$delta,'completed',$delta>0?'Admin balance add':'Admin balance remove');}
  elseif($action==='delete'){$pdo->prepare('DELETE FROM users WHERE id=?')->execute([$id]);}
  $pdo->commit();flash('success','User updated.');
  }catch(Exception $e){if($pdo->inTransaction())$pdo->rollBack();flash('error',$e->getMessage());}redirect('/admin/users.php');}

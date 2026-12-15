@@ -3,6 +3,26 @@ require_once __DIR__.'/../includes/auth.php';$user=require_user();
 if($_SERVER['REQUEST_METHOD']==='POST'){
  verify_csrf();$amount=(float)($_POST['amount']??0);$min=(float)setting($pdo,'minimum_withdraw','100');
  try{
+  if(($_POST['mode']??'redeem')==='manual'){
+   $methodId=(int)($_POST['method_id']??0);$account=trim((string)($_POST['account_details']??''));
+   if($methodId<1||$account==='')throw new Exception('Select a withdrawal method and enter account details.');
+   $methodQuery=$pdo->prepare("SELECT * FROM withdrawal_methods WHERE id=? AND status='active'");
+   $methodQuery->execute([$methodId]);$method=$methodQuery->fetch();
+   if(!$method)throw new Exception('This withdrawal method is unavailable.');
+   if($amount<(float)$method['min_amount']||$amount>(float)$method['max_amount'])throw new Exception('Amount is outside this method limits.');
+   $fee=(float)$method['fee'];$total=$amount+$fee;
+   $pdo->beginTransaction();
+   $lock=$pdo->prepare('SELECT balance,pending_withdrawal FROM users WHERE id=? FOR UPDATE');$lock->execute([$user['id']]);$wallet=$lock->fetch();
+   if((float)$wallet['balance']<$total)throw new Exception('Insufficient available balance, including withdrawal fee.');
+   $txn='TXN-'.strtoupper(bin2hex(random_bytes(8)));
+   $pdo->prepare('UPDATE users SET balance=balance-?,pending_withdrawal=pending_withdrawal+? WHERE id=?')->execute([$total,$total,$user['id']]);
+   $pdo->prepare("INSERT INTO withdrawals(transaction_id,user_id,amount,method_id,account_details,fee,status) VALUES(?,?,?,?,?,?,'pending')")->execute([$txn,$user['id'],$amount,$methodId,$account,$fee]);
+   $withdrawalId=(int)$pdo->lastInsertId();
+   wallet_ledger($pdo,$user['id'],'withdrawal_pending',$total,0,'withdrawal',$withdrawalId,'Withdrawal request pending');
+   transaction($pdo,$user['id'],'withdraw',$amount,'pending','Withdrawal pending: '.$method['name']);
+   notify($pdo,$user['id'],'Withdrawal submitted','Your withdrawal is pending admin payment review.','withdrawal');
+   $pdo->commit();flash('success','Withdrawal request submitted for admin review.');redirect('/user/withdraw.php');
+  }
   if($amount <= 0)throw new Exception('Invalid withdrawal amount.');
   $pdo->beginTransaction();
   $q=$pdo->prepare('SELECT balance FROM users WHERE id=? FOR UPDATE');$q->execute([$user['id']]);$balance=(float)$q->fetchColumn();
@@ -20,9 +40,11 @@ if($_SERVER['REQUEST_METHOD']==='POST'){
 }
 $pageTitle='Withdraw';require_once __DIR__.'/../includes/header.php';require_once __DIR__.'/../includes/user_nav.php';
 $amounts=$pdo->query("SELECT amount,COUNT(*) stock FROM redeem_codes WHERE status='available' GROUP BY amount ORDER BY amount")->fetchAll();
+$withdrawalMethods=$pdo->query("SELECT * FROM withdrawal_methods WHERE status='active' ORDER BY name")->fetchAll();
 $q=$pdo->prepare("SELECT w.*,r.code FROM withdrawals w LEFT JOIN redeem_codes r ON r.id=w.redeem_code_id WHERE w.user_id=? ORDER BY w.id DESC");$q->execute([$user['id']]);$history=$q->fetchAll();
 ?>
 <div class="card hero"><small>Available redeem balance</small><h2><?=money((float)$user['balance'])?></h2></div>
+<section class="card"><h2>Request wallet withdrawal</h2><?php if($withdrawalMethods):?><form method="post"><?=csrf_field()?><input type="hidden" name="mode" value="manual"><div class="field"><label>Withdrawal method</label><select name="method_id" required><option value="">Select method</option><?php foreach($withdrawalMethods as $method):?><option value="<?=$method['id']?>"><?=e($method['name'])?> · Fee <?=money((float)$method['fee'])?> · <?=money((float)$method['min_amount'])?>–<?=money((float)$method['max_amount'])?></option><?php endforeach;?></select></div><div class="field"><label>Amount</label><input name="amount" type="number" min="1" step="0.01" required></div><div class="field"><label>Payment account details</label><input name="account_details" maxlength="190" required placeholder="Wallet number or account ID"></div><button class="btn">Submit withdrawal request</button></form><?php else:?><p class="muted">No withdrawal methods are active.</p><?php endif;?></section>
 <?php if($redeemCode=flash('redeem_code')):?>
 <section class="card redeem-success">
  <div class="redeem-success-copy"><span class="badge">Withdrawal successful</span><strong>Your redeem code</strong><code id="latestRedeemCode"><?=e($redeemCode)?></code></div>

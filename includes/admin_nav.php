@@ -4,10 +4,14 @@
   <nav>
     <a href="/admin/dashboard.php" <?= $activePath === '/admin/dashboard.php' ? 'aria-current="page"' : '' ?>>Dashboard</a>
     <a href="/admin/users.php" <?= $activePath === '/admin/users.php' ? 'aria-current="page"' : '' ?>>Users</a>
+    <a href="/admin/deposits.php" <?= $activePath === '/admin/deposits.php' ? 'aria-current="page"' : '' ?>>Deposits</a>
     <a href="/admin/activation.php" <?= $activePath === '/admin/activation.php' ? 'aria-current="page"' : '' ?>>Activation & Deposits</a>
     <a href="/admin/tasks.php" <?= $activePath === '/admin/tasks.php' ? 'aria-current="page"' : '' ?>>Tasks</a>
     <a href="/admin/ads.php" <?= $activePath === '/admin/ads.php' ? 'aria-current="page"' : '' ?>>Ads</a>
     <a href="/admin/redeem.php" <?= $activePath === '/admin/redeem.php' ? 'aria-current="page"' : '' ?>>Redeem Stock</a>
+    <a href="/admin/withdrawal_methods.php" <?= $activePath === '/admin/withdrawal_methods.php' ? 'aria-current="page"' : '' ?>>Withdrawal Methods</a>
+    <a href="/admin/boost.php" <?= $activePath === '/admin/boost.php' ? 'aria-current="page"' : '' ?>>Boost Packages</a>
+    <a href="/admin/support.php" <?= $activePath === '/admin/support.php' ? 'aria-current="page"' : '' ?>>Support</a>
     <a href="/admin/withdrawals.php" <?= $activePath === '/admin/withdrawals.php' ? 'aria-current="page"' : '' ?>>Transactions</a>
     <a href="/admin/settings.php" <?= $activePath === '/admin/settings.php' ? 'aria-current="page"' : '' ?>>Settings</a>
     <a href="/admin/announcements.php" <?= $activePath === '/admin/announcements.php' ? 'aria-current="page"' : '' ?>>Announcements</a>

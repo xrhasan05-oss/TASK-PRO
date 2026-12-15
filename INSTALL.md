@@ -23,6 +23,14 @@ The `config/` folder must be writable by PHP during installation. If the install
 5. Add and enable deposit methods in **Admin > Activation & Deposits**. You must manually verify incoming payments in your payment provider before approving a request.
 6. If SQL import reports a duplicate `is_popup` column, the migration was already applied; do not run the migration again.
 
+## Upgrade to TASK-PRO final wallet and marketplace specification
+1. Take a complete database backup before running SQL.
+2. Import `database/upgrade_final_spec.sql` once after the activation upgrade. It adds wallet accounting fields, deposits, withdrawal methods, boost packages, task boosts, notifications, support tickets and wallet ledger tables.
+3. Existing balances remain unchanged; the new reserved, pending-withdrawal and total accounting fields start from zero and are updated by subsequent operations.
+4. Upload all updated PHP and asset files. Existing admin and user features remain available.
+5. Use **Admin > Deposit Methods** for deposit methods and **Admin > Withdrawal Methods** for standard withdrawal methods.
+6. Configure boost packages under **Admin > Boost Packages**, then verify deposits/tasks/submissions/withdrawals through their approval pages.
+
 ## Local installation
 1. Create a MySQL database and import `database/schema.sql`, or use the installer at `/install.php`.
 2. When using the installer, enter the database and first-admin details in its setup form.
