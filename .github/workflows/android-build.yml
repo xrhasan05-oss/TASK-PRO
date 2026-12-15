@@ -26,11 +26,16 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: "8.7"
 
       - name: Set up Android SDK
         uses: android-actions/setup-android@v3
-        with:
-          packages: "platform-tools;platforms;android-35;build-tools;35.0.0"
+
+      - name: Install Android SDK 35 packages
+        run: |
+          yes | sdkmanager --licenses >/dev/null || true
+          sdkmanager "platform-tools" "platforms;android-35" "build-tools;35.0.0"
 
       - name: Decode release keystore
         env:
@@ -59,7 +64,8 @@ jobs:
         run: |
           APK_PATH=$(find android/app/build/outputs/apk/release -name "*.apk" | head -n 1)
           test -n "$APK_PATH"
-          "$ANDROID_HOME/build-tools/35.0.0/apksigner" verify --print-certs "$APK_PATH"
+          SDK_DIR="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          "$SDK_DIR/build-tools/35.0.0/apksigner" verify --print-certs "$APK_PATH"
           cp "$APK_PATH" "${RUNNER_TEMP}/TASK-PRO-release.apk"
 
       - name: Cleanup keystore
