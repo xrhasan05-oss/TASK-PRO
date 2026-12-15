@@ -1,0 +1,12 @@
+[
+  {
+    "relation": ["delegate_permission/common.handle_all_urls"],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.taskpro.app",
+      "sha256_cert_fingerprints": [
+        "51:CC:B4:B4:E9:EB:B3:08:FE:5A:CE:E5:61:3F:4E:37:2A:27:89:9D:3C:EF:06:33:A6:AD:AD:8A:61:CB:66:AE"
+      ]
+    }
+  }
+]
